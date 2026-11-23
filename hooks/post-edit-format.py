@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_lib"))
+from hook_io import HookInputTooLargeError, read_hook_stdin
 from tool_paths import extract_edit_paths, is_edit_tool
 
 
@@ -70,7 +71,8 @@ def formatter(path: Path, project: Path) -> list[str] | None:
 
 def main() -> int:
     try:
-        data = json.loads(sys.stdin.read() or "{}")
+        raw = read_hook_stdin()
+        data = json.loads(raw) if raw.strip() else {}
         if not is_edit_tool(str(data.get("tool_name", "")), data.get("tool_input", {})):
             return 0
         failed = False
@@ -83,6 +85,9 @@ def main() -> int:
             if command and not run(command, project):
                 failed = True
         return 1 if failed else 0
+    except HookInputTooLargeError:
+        print("formatter skipped: input exceeds limit", file=sys.stderr)
+        return 1
     except (OSError, ValueError, TypeError) as exc:
         print(f"formatter configuration failed: {type(exc).__name__}", file=sys.stderr)
         return 1

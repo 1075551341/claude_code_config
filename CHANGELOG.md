@@ -1,5 +1,24 @@
 # CHANGELOG — 配置变更史
 
+## v17.0.0 按需参考补强 · 护栏加固 · 跨端去互博落地（2026-11-22 ~ 2026-11-23）
+
+- **入口与通用正文对齐**：`CLAUDE.md` 保持精简（≤65 行），明确后台校验须在完成前取回结果、长驻进程结束前停止清理（C-05），并允许三类验证中确不适用维度标注 `N/A + 理由`（C-01）；同步产出工具中性通用正文（`agents-common.md`）供后续阶段各端使用。
+- **运行说明与安全边界补充**：`docs/runtime.md` 补充 `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70"` 作用域与意图（R-17）、`CLAUDE.md` 与项目 `@AGENTS.md` 中性入口说明（不作未验证版本断言）、`permissions.deny` 不阻止 Shell 读取敏感路径的边界提醒（R-21），以及本端隔离现状与后续阶段 3 去互博计划边界。
+- **按需 `references/` 与核心技能补强**：
+  - 新增 2 份按需参考：`skills/development-workflow/references/design-and-plan.md`（多方案对比骨架、Spike 转正、按变更类型影响矩阵与拓扑修改序）与 `skills/systematic-debugging/references/root-cause-playbook.md`（多组件边界追踪、参考对比、最近变更排查与结构化根因结论）。
+  - 补厚 `development-workflow`（禁静默缩范围、并行文件归属与后台取回）、`engineering.md`（DRY/SOLID 阈值、依赖顺序、异步结果检查、Schema 迁移、项目时区库约定与 8 维边界探测）、`systematic-debugging`（确定性快速复现反馈环）、`verification-before-completion`（反合理化禁例、规格欠定义弃权标 `[未验证]`、子代理原始输出核验、禁“PASS 但列必须修项”/“基本通过”、测试削弱核查、可选第二模型视角、非功能回归与无调试残留、`N/A + 理由`）、`security.md`（Shell 隔离提醒、明文密钥应急顺序、SSRF 目标与加密/限流基准）、`test-driven-development`（特征测试与断言定位）及 `memory-compression`（内联交接小节顺序）。
+- **角色、命令、模板与领域资料对齐**：
+  - `agents/planner.md` 补回禁静默缩范围；`agents/eng-reviewer.md` 补齐反妥协审查、测试削弱核查、子代理原始输出核验、规格欠定义弃权与 `N/A + 理由`；`agents/security-reviewer.md` 补回 `P0/P1/P2` 严重度分级与新增风险/历史存量观察边界。
+  - 8 份 `commands/*.md` 将 `按需读方法库` 改回 `读方法库`，修正 `execute.md` 引用节标题并补回 `ship.md` 外部发布授权；`templates/spec/{plan,design,spec-template}.md` 对齐 v16/v17 契约；`templates/artifacts/STATE.md` 补全 `[代码推断]`；`templates/gotchas.md` 补回授权与脱敏提醒；`templates/project-init/CLAUDE.md` 补入 `@AGENTS.md` 中性导入提示。
+  - 清理 `snippets/` 3 处退役 `CORE.md` 引用；清理 `catalog/skills/{office-hours,taste-memory,skill-creator}/SKILL.md` 退役 `loading_tier`/`layer` 元数据与触发口径冲突。
+- **Hooks 加固与自检扩展**：`hooks/_lib/` 集中定义 `16 MiB` stdin 上限与共享有界读取辅助并接入各 hook（`pre-bash-guard.py` 超限 exit 2 阻断，编码/密钥 hooks 超限 exit 0 脱敏提示，`post-edit-format.py` 超限 return 1 脱敏提示，均不回显输入）；修复 `pre-encoding-snapshot.py` 与 `post-encoding-check.py` `{type(e).__name__}` 异常 stderr 脱敏；`pre-bash-guard.py` 补充 `wget | python`、PowerShell `irm/iwr | iex` 及 `Set-Content`/`Out-File`/`Add-Content`/`Copy-Item`/`Move-Item`/`cp`/`mv` 敏感覆写防护；同步更新 `hooks/README.md`、`hooks/tests/test_hooks.py` 与 `scripts/check-config.py`。
+- **版本、决策与调研记录**：`package.json` 与 `README.md` 升至 `17.0.0`；新增决策 `docs/ADR/2026-11-21-v17-decollision-and-merits-restoration.md`；`docs/research/config-merits-20261115.md` 追加 `2026-11-21/22 v17` 上游 17 仓库及 AAIF/`AGENTS.md` 规范复查摘要。
+- **阶段 3 跨端去互博与独立同步落地（2026-11-23）**：
+  - **共享目录清理与二次归档**：`~/.agents/skills` P0 36 项/123 文件已移至 `backups/refactor-20261121-v17/agents-skills-moved/`；经 `codex/logs_2.sqlite` 证实 `2026-11-23 06:41:11` Codex `pid:2431` 触发 `externalAgentConfig/import` 复生 36 项/127 文件后，已二次移至独立归档 `backups/refactor-20261121-v17/agents-skills-moved-20261123/`，当前 `~/.agents/skills` 为空（0 项）；`~/.codex/config.toml` 已备份至 `backups/refactor-20261121-v17/codex/config.toml.bak` 并关闭 `external-agent-import-sync-enabled = false`（**需提醒用户重启正在运行的 Codex Desktop 使内存配置生效，再观察空目录持久保持 `[未验证]`**）。
+  - **全端独立同步与插件 `1.2.0` 升级**：其余 7 端（Codex、Cursor、Trae CN、Qoder CN、OpenCode、DSH、Antigravity）独立同步 `AGENTS.md`、12 份方法技能文件、4 角色、3 份 `catalog` 技能与 23 份模板并移除 `graph-refresh.md`，Codex（本地市场与缓存 `223/223`）与 Antigravity 插件升至 `1.2.0`，Trae CN 保持 `chat.useClaudeSkills` 默认未设置；`parity.py` 与 `collision.py` 核验通过（Antigravity 第三方官方插件 `google-cloud-developer` 与 `google-developer-knowledge` 的 `retrieving-developer-knowledge` 记录为已知外部重叠，不在方法库范围内）。
+  - **Codex/Cursor/Qoder/Antigravity Hooks 与自检加固**：各端 hooks 同步落实 `16 MiB` stdin 上限、PowerShell 远程执行与敏感覆写阻断及 `{type(e).__name__}` stderr 脱敏；Antigravity `check-config.py` 新增 `loading_tier`/裸 `CORE.md` 等检查并对齐 `1.2.0`/`v17.0.0`；Codex（12/12）、Cursor（11/11）、Qoder（12/12）与 Antigravity（11/11）hooks 测试均通过 `[已实测验证]`。
+  - **待验边界**：重启 Codex Desktop 后 `~/.agents/skills` 持久为空、原生引擎 hook 触发及各端 GUI 新会话实际加载仍属 `[未验证]`，待独立终审与新会话实测。
+
 ## v16.0.0 L0–L3 单责精炼 · 去双轨 · 全域净化（2026-11-21）
 
 - **L0–L3 单责精炼**：重写 `CLAUDE.md`（≤65 行）及其余工具独立使用的通用 `AGENTS.md`（≤60 行）与 8 技能/4 角色/8 命令，消除入口、技能与角色间的 9 类 3–4 层重复。

@@ -20,6 +20,10 @@ import io
 import re
 import os
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
+
+from hook_io import HookInputTooLargeError, read_hook_stdin  # noqa: E402
+
 # ── stdout 安全包装 ───────────────────────────────────────────────────────────
 try:
     if hasattr(sys.stdout, "buffer"):
@@ -73,6 +77,9 @@ DANGER_PATTERNS = [
     (r"curl\s+[^|]+\|\s*(?:sudo\s+)?(?:ba)?sh\b",  "禁止 curl 管道直接执行脚本"),
     (r"wget\s+[^|]+\|\s*(?:sudo\s+)?(?:ba)?sh\b",  "禁止 wget 管道直接执行脚本"),
     (r"curl\s+[^|]+\|\s*python[23]?\b",            "禁止 curl 管道直接执行 Python 脚本"),
+    (r"wget\s+[^|]+\|\s*(?:sudo\s+)?python[23]?(?:\.exe)?\b", "禁止 wget 管道直接执行 Python 脚本"),
+    (r"\b(?:Invoke-RestMethod|irm|Invoke-WebRequest|iwr)\b[^;\n|]*\|[^;\n]*\b(?:Invoke-Expression|iex)\b", "禁止 PowerShell 远程下载内容直接管道执行"),
+    (r"\b(?:Invoke-Expression|iex)\b\s*\([^;\n]*\b(?:Invoke-RestMethod|irm|Invoke-WebRequest|iwr)\b", "禁止 PowerShell 直接执行远程下载内容"),
     # eval 执行下载内容
     (r"eval\s+[\"'`]\$\(curl",                      "禁止 eval 执行 curl 下载内容"),
     (r"eval\s+[\"'`]\$\(wget",                      "禁止 eval 执行 wget 下载内容"),
@@ -94,18 +101,21 @@ WARN_PATTERNS = [
 # ── 敏感文件写入保护 ──────────────────────────────────────────────────────────
 SENSITIVE_WRITE_PATTERNS = [
     r"\.env\.(?:production|prod|staging|live)\b",
-    r"(?:^|[\s/])id_rsa(?:$|[\s.])",
-    r"(?:^|[\s/])id_ed25519(?:$|[\s.])",
-    r"(?:^|[\s/])id_ecdsa(?:$|[\s.])",
-    r"\.pem(?:$|[\s])",
-    r"\.key(?:$|[\s])",
-    r"\.pfx(?:$|[\s])",
-    r"\.p12(?:$|[\s])",
+    r"(?:^|[\s/\\\"'])id_rsa(?:$|[\s.\"'`;,])",
+    r"(?:^|[\s/\\\"'])id_ed25519(?:$|[\s.\"'`;,])",
+    r"(?:^|[\s/\\\"'])id_ecdsa(?:$|[\s.\"'`;,])",
+    r"\.pem(?:$|[\s\"'`;,])",
+    r"\.key(?:$|[\s\"'`;,])",
+    r"\.pfx(?:$|[\s\"'`;,])",
+    r"\.p12(?:$|[\s\"'`;,])",
     r"authorized_keys",
-    r"(?:^|/)etc/(?:passwd|shadow|sudoers)\b",
+    r"(?:^|[/\\])etc[/\\](?:passwd|shadow|sudoers)\b",
 ]
 
-WRITE_INDICATORS = [">", ">>", "tee ", " write ", "truncate "]
+_WRITE_INDICATOR_RE = re.compile(
+    r">|>>|(?<![-\w])(?:tee|write|truncate|set-content|out-file|add-content|copy-item|move-item|cp|mv)(?:\.exe)?(?![-\w])",
+    re.IGNORECASE,
+)
 
 # ─── Encoding-misuse patterns (improper tool/command usage causing mojibake;
 # warn-level injection with stable alternative guidance) ──────────────────────
@@ -155,6 +165,26 @@ def _norm_token(token: str) -> str:
     return base
 
 
+_PS_SYNTAX_RE = re.compile(
+    r"\b(?:pwsh|powershell)(?:\.exe)?\b"
+    r"|\$env:[A-Za-z_]\w*"
+    r"|\b(?:Write-Output|Write-Host|Get-Content|Set-Content|Add-Content|Out-File"
+    r"|Copy-Item|Move-Item|Remove-Item|Get-ChildItem|Test-Path|Select-String"
+    r"|Select-Object|ForEach-Object|Where-Object|Invoke-RestMethod"
+    r"|Invoke-WebRequest|Invoke-Expression|New-Item|Start-Process)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_powershell_syntax(command: str, tool_name: str = "Bash") -> bool:
+    lowered = tool_name.lower()
+    if lowered == "powershell":
+        return True
+    if lowered in {"shell", "shell_command", "exec_command"}:
+        return bool(_PS_SYNTAX_RE.search(command))
+    return False
+
+
 def _expand_substitutions(command: str, tool_name: str = "Bash") -> str:
     """Inspect executable substitution bodies, preserving quoted literal text.
 
@@ -163,7 +193,7 @@ def _expand_substitutions(command: str, tool_name: str = "Bash") -> str:
     """
     pending = command
     bodies: list[str] = []
-    powershell = tool_name.lower() == "powershell"
+    powershell = _is_powershell_syntax(command, tool_name)
     escape = "`" if powershell else "\\"
     pattern = r"\$\(([^()]*)\)" if powershell else r"\$\(([^()]*)\)|`([^`]*)`"
     for _ in range(3):
@@ -341,8 +371,10 @@ def main():
     try:
         # ── 读取 stdin ────────────────────────────────────────────────────
         try:
-            raw = sys.stdin.read()
+            raw = read_hook_stdin()
             data = json.loads(raw) if raw.strip() else {}
+        except HookInputTooLargeError:
+            _block("[安全拦截] 输入体积超过 16 MiB 上限，已阻断检查；本提示未包含输入内容。")
         except (ValueError, OSError) as exc:
             print(f"pre-bash-guard: invalid input ({type(exc).__name__})", file=sys.stderr)
             sys.exit(1)
@@ -381,7 +413,7 @@ def main():
                 continue
 
         # ── 敏感文件写入保护 ──────────────────────────────────────────────
-        if any(ind in command for ind in WRITE_INDICATORS):
+        if _WRITE_INDICATOR_RE.search(command):
             for pat in SENSITIVE_WRITE_PATTERNS:
                 try:
                     if re.search(pat, command, re.IGNORECASE):

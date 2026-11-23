@@ -4,7 +4,6 @@ description: Guide for creating effective skills. This skill should be used when
 triggers: [编写技能, 创建技能, 技能设计, skill writing]
 metadata:
   version: 1.1.0
-loading_tier: L3
 disable-model-invocation: true
 ---
 

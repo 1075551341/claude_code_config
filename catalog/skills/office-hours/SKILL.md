@@ -1,17 +1,15 @@
 ---
 name: office-hours
 description: 六问产品框架。触发词：office hours | 六问框架 | 产品分析 | 需求深挖
-layer: supplement
 source: garrytan/gstack
 disable-model-invocation: true
-loading_tier: L3
 ---
 
 # Office Hours
 
 ## 触发
-- 手动：Read `catalog/skills/office-hours/SKILL.md`
-- 自动：检测到产品需求讨论时建议
+- 手动：显式指定或按需读取 `catalog/skills/office-hours/SKILL.md`
+- 按需建议：仅在产品需求讨论确需深挖时向用户建议加载（已设置 `disable-model-invocation: true`，不自动触发）
 
 ## 流程
 

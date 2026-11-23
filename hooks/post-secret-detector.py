@@ -19,6 +19,7 @@ import re
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
 
+from hook_io import HookInputTooLargeError, read_hook_stdin  # noqa: E402
 from tool_paths import extract_edit_paths, is_edit_tool  # noqa: E402
 
 try:
@@ -158,7 +159,7 @@ def incomplete_notice(file_index: int | None = None) -> None:
 
 def main():
     try:
-        raw = sys.stdin.read()
+        raw = read_hook_stdin()
         data = json.loads(raw) if raw.strip() else {}
         if not isinstance(data, dict):
             raise ValueError("expected object")
@@ -200,6 +201,8 @@ def main():
         result = {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": feedback}}
         sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n")
         sys.stdout.flush()
+    except HookInputTooLargeError:
+        print("密钥检查未完成（输入超限）；本提示未包含输入或文件内容。", file=sys.stderr)
     except Exception:
         # Nonblocking and visible, without exception details, source fragments or paths.
         incomplete_notice()

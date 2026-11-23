@@ -2,10 +2,8 @@
 name: taste-memory
 description: 品味记忆学习（UI 偏好跨会话）。触发词：taste memory | 品味记忆 | UI偏好 | 设计偏好学习
 triggers: [品味, 设计偏好, 风格记忆, taste, minimal, dark mode]
-layer: supplement
 source: garrytan/gstack
 disable-model-invocation: true
-loading_tier: L3
 ---
 
 # 跨会话品味记忆

@@ -10,7 +10,6 @@ encoding_guard 双阶段之二：对本次写操作的目标文件做绝对检�
 """
 import json
 import sys
-import io
 import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
@@ -21,20 +20,22 @@ from encoding_guard import (  # noqa: E402
     emit_warning,
     format_warning,
 )
+from hook_io import HookInputTooLargeError, read_hook_stdin  # noqa: E402
 from tool_paths import is_edit_tool  # noqa: E402
 
 
 def main():
     _wrap_stdout()
     try:
-        raw = (
-            sys.stdin.buffer.read().decode("utf-8", errors="replace")
-            if hasattr(sys.stdin, "buffer")
-            else sys.stdin.read()
-        )
+        raw = read_hook_stdin()
         data = json.loads(raw) if raw.strip() else {}
-    except json.JSONDecodeError as e:
-        print(f"post-encoding-check: stdin parse failed: {e}", file=sys.stderr)
+        if not isinstance(data, dict):
+            raise ValueError("expected object")
+    except HookInputTooLargeError:
+        print("post-encoding-check: 检查未完成（输入超限）；本提示未包含输入内容。", file=sys.stderr)
+        sys.exit(0)
+    except (ValueError, OSError) as e:
+        print(f"post-encoding-check: stdin parse failed: {type(e).__name__}", file=sys.stderr)
         sys.exit(0)
 
     tool_name = str(data.get("tool_name") or "")
@@ -49,7 +50,7 @@ def main():
         if results:
             emit_warning(format_warning(results), "PostToolUse")
     except Exception as e:  # noqa: BLE001 - 校验失败不阻断主流程
-        print(f"post-encoding-check: check failed: {e}", file=sys.stderr)
+        print(f"post-encoding-check: check failed: {type(e).__name__}", file=sys.stderr)
 
     sys.exit(0)
 

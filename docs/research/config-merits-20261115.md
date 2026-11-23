@@ -98,3 +98,33 @@
 - **低负担上游补强**：`development-workflow` 与 `change-implementer` 补强同行/同类横向清扫（Sibling Pattern Sweep）；调试与开发补强外部库/API 禁脑补（以项目锁文件源码或官方文档实查为准）；`memory-compression` 与 `templates/artifacts/STATE.md` 显式区分用户既有未提交改动与基线测试状态。
 - **`catalog/` 与 `templates/` 全域净化**：清零退役死链与 154 条索引/源文件不一致项，补全 `webapp-testing`/`qa-engineer`/`performance-engineer` 浏览器显式授权，移除 `land-and-deploy` 越权自动提交/发布指令，并中性化全部执行者模型/工具硬绑定。
 - **守卫脱敏与 8 端独立落地清理**：5 端 hook 异常 stderr 统一脱敏为 `{type(e).__name__}`；`check-config.py`（Claude 与 Antigravity）扩展扫描 `catalog/` 与 `templates/` 及版本一致性；非 Claude 7 端移除冗余 `tools/` 与 `graph-refresh.md`（仅留 Claude 本端按需使用），清理 Claude、Codex、Cursor 残留及 `.openchamber` 冗余配置项（完整保留用户 `.openchamber/screenshots/` 6 张截图）。
+
+
+## 2026-11-21/22 v17 上游 17 仓库与 AAIF/AGENTS.md 规范复查
+
+> 证据边界：17 个上游参考仓库及 AAIF/`AGENTS.md` 规范的近期动态来自 2026-11-21 联网检索摘要，外部行为与上游实现细节均标为 `[未验证]`；`.claude` 现有文件结构与护栏缺口对照来自本地直接读取源码，标为 `[代码推断]`/`[已实测验证]`；不绑定任何模型或特定工具，也不作未验证客户端版本号断言。
+
+### 6 项采纳（低负担高价值增量实践）
+
+1. **Superpowers（第 1 项）**：吸收验证反合理化显式禁例——严禁以“linter/静态检查通过”“应该有效”或未附退出码/通过计数替代真实运行证据（落点：`skills/verification-before-completion/SKILL.md`）。拒绝引入 `diagnosing-superpowers` 元诊断技能与状态机。
+2. **ECC（第 2 项）**：吸收 hook stdin 有界读取上限与异常可观测边界——在 `hooks/_lib/` 集中定义 `16 MiB` 上限与共享有界读取辅助，超限不回显输入（落点：`hooks/_lib/`、核心 hooks 与 `hooks/README.md`）。拒绝 `GateGuard` 强制首改拦截与 profile 策略注册体系。
+3. **GSD Core（第 3 项）**：吸收 8 维边界探测分类法（边界值、相邻值、空/零值、编码/转义、顺序/排序、精度/舍入、幂等性、并发/竞态）与“规格欠定义时验证者显式弃权（标 `[未验证]` 并指出缺口，不得脑补判 `PASS`）”原则（落点：`skills/development-workflow/references/engineering.md`、`skills/verification-before-completion/SKILL.md`、`agents/eng-reviewer.md`）。拒绝强制阶段门与第二套规划目录。
+4. **Deer-Flow（第 14 项）**：吸收可验证委派原则——协调者与审查者在采信子代理或委派结论前，须核对真实文件差异与原始实测输出，不得直接转述未附证据的总结（落点：`skills/verification-before-completion/SKILL.md`、`agents/eng-reviewer.md`）。拒绝 LangGraph 运行时、Docker 沙盒、IM 网关与自动记忆守护。
+5. **Matt Pocock Skills（第 15 项）**：轻量补强“构建确定性快速复现反馈环与脱敏复现样例”（落点：`skills/systematic-debugging/SKILL.md`）。拒绝 `wayfinder` 绑定外部 Issue Tracker 或强制每次改动追问。
+6. **Agent Skills (`agentskills.io`, AAIF) 与 `AGENTS.md` 规范（第 18 项）**：确认规范移交 Linux 基金会 AAIF 后的中立格式与 `description` 负向排除/单层 `references/` 边界；固化“Claude 本端只以 `CLAUDE.md` 为入口，项目若需共享 `AGENTS.md` 在项目 `CLAUDE.md` 中显式 `@AGENTS.md` 导入，不依赖隐式回退”的中性说明（不写未验证版本号断言），并维持与跨端共享目录（如 `~/.agents/skills`）的独立隔离（落点：`docs/runtime.md`、`templates/project-init/CLAUDE.md`、`catalog/skills/skill-creator/SKILL.md`）。
+
+### 12 项拒绝摘要（维持既有吸收边界）
+
+- **OpenSpec（第 4 项）**：拒绝 v2 CLI、Stores 外置库与自动写入 `.agents/skills/` 机制（仅将其默认写入共享目录的行为作为跨工具隔离反例）。
+- **gstack（第 5 项）**：拒绝 `.gstack/ship-policy.json`、`/ship`、`/eval-plan` 与强绑定流水线（小改豁免已覆盖纯文档场景）。
+- **Anthropic Skills（第 6 项）**：核心元数据与触发约束已在 `check-config.py` 与 8 技能落实，拒绝批量导入示例库或小改强制评测循环。
+- **Claude-Mem（第 7 项）**：拒绝独立编译启动器、SQLite/HTTP 后台观察守护与跨端注入。
+- **Caveman（第 8 项）**：拒绝本地反向代理（`caveman-proxy`）改写工具输出与破坏自然语法的极限压缩（有违原始实测证据红线）。
+- **UI UX Pro Max（第 9 项）**：拒绝 `uipro-cli` 全局安装器，维持 `catalog/skills/ui-ux-pro-max/` 按需选用。
+- **Skills-4-SE（第 10 项）**：三态证据边界已内化，拒绝引入海量细分技能包与形式化验证全局门。
+- **Trail of Bits devcontainer（第 11 项）**：拒绝全局安装或默认绕过权限运行，维持按项目沙盒模板按需选用。
+- **Awesome DESIGN.md（第 12 项）**：拒绝批量收录品牌样例或全局加载，维持项目模板按需使用。
+- **Helm（第 13 项）**：拒绝写入远程脚本管道安装命令或绑定特定主版本，维持尊重项目版本的官方安装指引。
+- **Vibe Coding CN（第 16 项）**：检索显示近期无新核心方法改动，拒绝“规划即一切”与递归提示词自优化。
+- **Claude Code Best Practice（第 17 项）**：拒绝新增全局常驻规则目录、额外生命周期事件钩子与自动设置漂移脚本；`CLAUDE.md` 继续保持 ≤ 65 行的精简边界。
+

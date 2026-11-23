@@ -15,12 +15,12 @@ SECRET = re.compile(r"(?:sk-ant-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{25,}|
 RETIRED = (
     "skills/task-triage/", "skills/brainstorming/", "skills/writing-plans/",
     "skills/executing-plans/", "skills/change-impact-analysis/", "skills/skill-router/",
-    "skills/ship/", "rules/CORE.md", "rules/DELEGATION.md", "rules/MCP.md",
-    "rules/SECURITY.md", "check-adapters.py", "templates/harness-adapter.md",
+    "skills/ship/", "CORE.md", "rules/DELEGATION.md", "rules/MCP.md",
+    "rules/SECURITY.md", "loading_tier", "check-adapters.py", "templates/harness-adapter.md",
     "内部核对七维", "七维模板", "七维",
 )
 CATALOG_TEMPLATE_RETIRED = re.compile(
-    r"(?:RULES_SECURITY\.md|RULES_CORE\.md|\bexecuting-plans\b|\bwriting-plans\b|"
+    r"(?:RULES_SECURITY\.md|RULES_CORE\.md|\bCORE\.md\b|\bloading_tier\b|\bexecuting-plans\b|\bwriting-plans\b|"
     r"\bdesign-brainstorming\b|\bimplementation-planning\b|\binstinct-learning\b|"
     r"/design-html\b|\bcontext-rot-guard\b|\bquality-gate\b|七维|一键部署|发布到生产)"
 )
@@ -125,9 +125,14 @@ def check(root: Path) -> tuple[list[str],list[str]]:
         require(not SECRET.search(text),f"credential-like literal in active instructions: {rel}")
         for old in RETIRED: require(old not in text,f"retired reference in {rel}: {old}")
         # Check only concrete local paths; examples with placeholders are not references.
-        for value in re.findall(r'`((?:skills|agents|commands|rules|hooks|scripts|tools)/[^`\s]+\.(?:md|py|ps1|json))`',text):
+        for value in re.findall(r'`((?:skills|agents|commands|rules|hooks|scripts|tools|templates)/[^`\s]+\.(?:md|py|ps1|json))`',text):
             if any(token in value for token in ("<",">","*","{","...")):continue
             require((root/value).is_file(),f"broken local reference in {rel}: {value}")
+        if len(rel.parts)>=2 and rel.parts[0]=="skills":
+            skill_root=root/"skills"/rel.parts[1]
+            for value in re.findall(r'`(references/[^`\s]+\.(?:md|py|ps1|json))`',text):
+                if any(token in value for token in ("<",">","*","{","...")):continue
+                require((skill_root/value).is_file(),f"broken local reference in {rel}: {value}")
         for target in re.findall(r'\]\(([^)]+)\)',text):
             if re.match(r"[A-Za-z][\w+.-]*:",target) or target.startswith(("#","/","~")) or any(c in target for c in "<>*{} "): continue
             target=target.split("#",1)[0]
@@ -138,8 +143,8 @@ def check(root: Path) -> tuple[list[str],list[str]]:
         require(not CROSS_TOOL.search(text),f"cross-tool runtime dependency in {rel}")
         require(not MODEL.search(text),f"model binding in {rel}")
         require(not SECRET.search(text),f"credential-like literal in {rel}")
-        m_ret=CATALOG_TEMPLATE_RETIRED.search(text)
-        require(not m_ret,f"retired reference in {rel}: {m_ret.group(0) if m_ret else ''}")
+        for retired_match in sorted({m.group(0) for m in CATALOG_TEMPLATE_RETIRED.finditer(text)}):
+            errors.append(f"retired reference in {rel}: {retired_match}")
         m_bind=CATALOG_TEMPLATE_BINDING.search(text)
         require(not m_bind,f"executor/tool binding in {rel}: {m_bind.group(0) if m_bind else ''}")
     records={}
