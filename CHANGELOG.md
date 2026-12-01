@@ -18,6 +18,8 @@
   - **全端独立同步与插件 `1.2.0` 升级**：其余 7 端（Codex、Cursor、Trae CN、Qoder CN、OpenCode、DSH、Antigravity）独立同步 `AGENTS.md`、12 份方法技能文件、4 角色、3 份 `catalog` 技能与 23 份模板并移除 `graph-refresh.md`，Codex（本地市场与缓存 `223/223`）与 Antigravity 插件升至 `1.2.0`，Trae CN 保持 `chat.useClaudeSkills` 默认未设置；`parity.py` 与 `collision.py` 核验通过（Antigravity 第三方官方插件 `google-cloud-developer` 与 `google-developer-knowledge` 的 `retrieving-developer-knowledge` 记录为已知外部重叠，不在方法库范围内）。
   - **Codex/Cursor/Qoder/Antigravity Hooks 与自检加固**：各端 hooks 同步落实 `16 MiB` stdin 上限、PowerShell 远程执行与敏感覆写阻断及 `{type(e).__name__}` stderr 脱敏；Antigravity `check-config.py` 新增 `loading_tier`/裸 `CORE.md` 等检查并对齐 `1.2.0`/`v17.0.0`；Codex（12/12）、Cursor（11/11）、Qoder（12/12）与 Antigravity（11/11）hooks 测试均通过 `[已实测验证]`。
   - **待验边界**：重启 Codex Desktop 后 `~/.agents/skills` 持久为空、原生引擎 hook 触发及各端 GUI 新会话实际加载仍属 `[未验证]`，待独立终审与新会话实测。
+  - **浏览器界面验证红线强化**：同步全 8 端入口（`CLAUDE.md`/`AGENTS.md`）、`verification-before-completion`、`eng-reviewer`（含 Codex `.toml`）、`templates/rules/frontend.lazy.md` 与 `catalog/rules/RULES_TESTING.md`，明确非用户显式要求严禁执行任何浏览器界面测试或 UI 验证操作（Codex 插件升至 `1.2.1`）。
+  - **全链路优先使用中文规则**：同步全 8 端入口（`CLAUDE.md`/`AGENTS.md`）、`development-workflow` 与 `planner`（含 Codex `.toml`），明确不仅最终回复，关键推理/思考过程、计划与任务步骤清单、进度/状态摘要、工具任务说明、子代理简报与汇报、评审结论及设计/验收文档均默认优先使用中文（Codex 插件升至 `1.2.2`）。
 
 ## v16.0.0 L0–L3 单责精炼 · 去双轨 · 全域净化（2026-11-21）
 

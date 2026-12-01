@@ -78,6 +78,8 @@ describe('POST /api/users', () => {
 
 ## E2E 测试规范
 
+> **显式授权约束**：非用户本轮显式要求，不进行任何浏览器界面测试、页面巡检或 E2E 验证操作；未明确要求时仅运行单测、API/集成与静态检查并标注浏览器端 `[未验证]`。
+
 ```typescript
 test('should complete registration', async ({ page }) => {
   await page.goto('/register');
