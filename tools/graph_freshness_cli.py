@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import graph_paths as paths
 OFFLINE = {'DO_NOT_TRACK': '1', 'CODEGRAPH_NO_UPDATE_CHECK': '1',
            'CODEGRAPH_NO_DOWNLOAD': '1', 'NO_COLOR': '1', 'PYTHONDONTWRITEBYTECODE': '1',
-           'CRG_RECURSE_SUBMODULES': '0', 'GIT_OPTIONAL_LOCKS': '0'}
+           'CRG_RECURSE_SUBMODULES': '0', 'GIT_OPTIONAL_LOCKS': '0', 'PYTHONUTF8': '1'}
 
 
 class GraphError(Exception):

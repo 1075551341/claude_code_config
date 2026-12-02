@@ -5,7 +5,8 @@
 ## 跨工具独立与去互博边界
 
 - **本端现状（已实测）**：Claude 本端仅使用原生 `.claude` 目录与配置，`settings.json` `enabledPlugins` 中 6 项记录全设为 `false`（disabled），不自动扫描外部工具配置目录，无外部兼容扫描冲突。
-- **阶段 3 跨端去互博与独立同步（已完成落地，脚本/哈希核验 `[已实测验证]`；运行态持久性 `[未验证]`）**：其余各端已各自独立维护自身 `AGENTS.md` 与原生配置；共享目录 `~/.agents/skills` P0 36 项/123 文件及 `2026-11-23` 复生 36 项/127 文件已分别移入独立归档（当前 `~/.agents/skills` 为空，0 项），`~/.codex/config.toml` 已备份至 `backups/refactor-20261121-v17/codex/config.toml.bak` 并关闭 `external-agent-import-sync-enabled = false`，Codex 与 Antigravity 插件已升至 `1.2.0`，各端 hooks 等价加固单测与全端一致性/零冲突核验均已通过 `[已实测验证]`。**注意：需重启正在运行的 Codex Desktop 使内存配置生效；重启后 `~/.agents/skills` 持久保持为空及各端 GUI 新会话实际加载仍属 `[未验证]`**。
+- **独立边界**：本目录不引用、不同步、不记录其他工具的目录与配置状态；其他工具的配置与备份由其自身维护。
+- **手动命令命名**：`commands/` 中的入口避开宿主内置命令名（`dev-plan`、`dev-review`、`git-ship-check` 等）；`git-ship-check` 只读整理交付材料，不执行提交或推送。
 
 ## 作用域与默认值
 
@@ -14,11 +15,13 @@
 - 当前默认仅保留危险命令、编码和密钥检查；无启动图谱刷新或 Stop 审查门。Shell matcher 含 Bash / PowerShell / Shell。
 - 格式化默认不运行；仅项目有明确配置并选择启用时使用项目工具，错误须可见。
 - `.mcp.json` 是所在项目的配置，不是用户级 MCP。用户级与项目私有登记实际在用户原生配置中，不能只查本目录推断全局状态。
-- 本轮已将用户级 17 项旧增强定义转为私有可选资料；默认 `.mcp.json` 无服务器。本次 CLI 观察 `claude mcp list` 为无服务器；IDE 新会话的合并结果仍需单独取证。
-- 五项开发增强定义保留在 `mcp-configs/development.json`；`debug.json` / `ops.json` / `fsaccess.json` 为其他可选 profile；`collab.json` 仅为 `reference_only`，没有可合并服务。私人服务定义不入库，不在文档中复制。
+- 本轮已将用户级 17 项旧增强定义转为私有可选资料；默认 `.mcp.json` 无服务器。用户级 MCP 常驻登记 `codegraph` 与 `serena`。codegraph（`cmd /c codegraph serve --mcp`，PATH 上的命令名；默认只暴露 `codegraph_explore`；每仓一个共享 daemon 自动监听同步、单一写入方，daemon 的监听开关由首个拉起它的客户端决定，因此各工具配置须一致；遥测已用 `codegraph telemetry off` 关闭，codegraph 无 `--no-telemetry` 参数）；serena 用 `claude mcp add -s user` 登记为 `serena start-mcp-server --context claude-code --project-from-cwd --open-web-dashboard false`（PATH 上的 serena.exe，可直接 spawn，无需 `cmd /c`；env `PYTHONUTF8=1`、`NODE_OPTIONS=--max-old-space-size=1536`）；IDE 新会话的合并结果仍需单独取证。
+- 五项开发增强定义保留在 `mcp-configs/development.json`（codegraph 与用户级一致；code-review-graph 以 `--tools` 限定为 `detect_changes_tool`、`get_review_context_tool`、`get_impact_radius_tool`、`get_affected_flows_tool`、`get_minimal_context_tool` 五个只读工具；serena 使用 `--context claude-code --project-from-cwd --open-web-dashboard false`，其全局配置已排除 `execute_shell_command`；serena 已在用户级常驻，CRG 需要时手动加载）；`debug.json` / `ops.json` / `fsaccess.json` 为其他可选 profile；`collab.json` 仅为 `reference_only`，没有可合并服务。私人服务定义不入库，不在文档中复制。
+- 不默认运行 `code-review-graph install`；确需运行时必须加 `--no-instructions --no-hooks`（否则会向各工具规则文件注入说明并安装 git/宿主 hook）。serena 不采用共享 HTTP 常驻（2026-12-02 实测：同一 HTTP 服务的多个客户端共用一个当前项目，A 客户端会被 B 的 `activate_project` 静默切走），各工具以 stdio 独立常驻；文档中的 `uvx --from git+… serena-mcp-server --context ide-assistant` 在 1.7.0 已无 `ide-assistant` context，改用已安装的 `serena start-mcp-server`；CRG 与 serena 条目均设 `PYTHONUTF8=1`。codegraph 在 PATH 上只有 `.cmd`/shell 形式（无可直接 spawn 的 exe，实测直接调用失败），因此 MCP 条目保留 `cmd /c`。
 - `plugins/installed_plugins.json` 经 v16.0.0 清理 15 项失效 `installPath` 登记后，保留磁盘实际存在的 3 项（`claude-md-management`、`ralph-loop`、`superpowers`），均在 `settings.json` `enabledPlugins` 中显式设为 false（`settings.json` 另有 3 项禁用键保留防御）。登记不保证启用，实际状态以原生 `claude plugin list` 为准，不以“已安装”描述未经加载核实的插件。
-- `settings.json` 的 `permissions.deny` 另禁止 `mcp__code-review-graph__apply_refactor_tool` 与 `mcp__code-review-graph__generate_wiki_tool`；增强 MCP 默认仍不常驻。
-- **权限边界提醒（R-21）**：`settings.json` 中工具级 `Read` / `Edit` / `Write` 的 `permissions.deny` 规则（如 `~/.ssh/**`、`~/.aws/**`、`~/.config/gcloud/**`、`~/.claude/settings.local.json`、`~/.claude/.credentials.json`）仅约束对应文件读写工具，**不能阻止 Shell 工具（Bash/PowerShell/Shell）读取或写入敏感路径**；提示词约束与工具级 deny 不等同于 OS 级沙盒隔离。
+- 方法目录内的历史备份与其他工具状态已移至 `C:/Users/DELL/config-backups/`；`backups/` 下的 `.claude.json.backup.*` 由 Claude Code 运行时自动生成（不可移出），已被 `.gitignore` 的 `/backups/` 排除，不是方法资产，不手动迁移或删除。
+- `settings.json` 的 `permissions.deny` 另禁止 `mcp__code-review-graph__apply_refactor_tool` 与 `mcp__code-review-graph__generate_wiki_tool`；除 codegraph 与 serena 外的增强 MCP 默认仍不常驻。
+- **权限边界提醒（R-21）**：`settings.json` 中工具级 `Read` / `Edit` 的 `permissions.deny` 规则（`Edit(path)` 已覆盖全部文件编辑工具；`Write(path)` 不参与文件权限匹配，故不登记）（如 `~/.ssh/**`、`~/.aws/**`、`~/.config/gcloud/**`、`~/.claude/settings.local.json`、`~/.claude/.credentials.json`）仅约束对应文件读写工具，**不能阻止 Shell 工具（Bash/PowerShell/Shell）读取或写入敏感路径**；提示词约束与工具级 deny 不等同于 OS 级沙盒隔离。
 
 ## 按需使用
 
@@ -42,4 +45,4 @@ claude mcp list
 ## 手动图谱刷新
 
 本端提供完整独立的 `tools/graph_freshness_cli.py`、本地桥接与 `tools/graph-refresh.json`。项目需要双图时，手动运行 `python <本端方法目录>/tools/graph_freshness_cli.py ensure --cwd <精确Git仓根> --require-both --no-subprojects`；收尾用 `refresh`，只读检查用 `status`。
-它实际核对 SQLite 文件哈希和节点，补齐未跟踪文件；退出 0 且 JSON `fresh: true` 才表示当前适用范围已新鲜。不会注册自动 hook、启用 MCP 或安装依赖。错误时报告边界，可按项目约定回退源码搜索；详细范围、锁和恢复说明见本端 `skills/development-workflow/references/graph-refresh.md`。
+它实际核对 SQLite 文件哈希和节点，补齐未跟踪文件；退出 0 且 JSON `fresh: true` 才表示当前适用范围已新鲜。不会注册自动 hook、启用 MCP 或安装依赖。codegraph 可执行文件从 PATH 发现（`graph-refresh.json` 只钉版本与 CRG 解释器）；codegraph 索引由 MCP 共享 daemon 自动监听维护（空闲约 5 分钟退出）；daemon 运行时不要用本工具 `ensure`/`refresh` 或 `codegraph sync` 手动刷新 codegraph，避免两个写入方。本工具未改逻辑、仍同时处理两种图谱，日常只更新 CRG 时改用原生 `code-review-graph update`；提交前风险提示用 `code-review-graph update --brief`（只提示、不拦截，不安装 git hook）。错误时报告边界，可按项目约定回退源码搜索；详细范围、锁和恢复说明见本端 `skills/development-workflow/references/graph-refresh.md`。

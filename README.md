@@ -7,14 +7,14 @@
 Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目若需共享 `AGENTS.md`，须在项目 `CLAUDE.md` 中显式 `@AGENTS.md` 导入，不依赖隐式回退）。按任务读取技能，不叠加另一套插件流程。
 动机/目标不清时先停下讨论，路径非最短时建议更短方案；局部问题做最小改动、共性缺口优先在全局/公共层修正，不做不必要兜底；低风险小改且目标路径清晰时直接执行并针对性验证，普通多文件任务用短计划，高风险设计确认后执行并在完成前独立审查。
 
-本端插件全禁用且无外部兼容扫描；其他工具持有自己的完整 `AGENTS.md` 入口、方法和原生配置，手动独立维护，不引用本目录、不使用跨工具链接或同步器（阶段 3 已完成跨端共享技能目录归档清空、导入开关关闭及各端独立方法同步与脚本核验，待重启正在运行的桌面端后观察空目录持久性并在各端新会话实测）。
+本端插件全禁用且无外部兼容扫描；本目录不引用其他工具目录，不使用跨工具链接或同步器，也不记录其他工具的配置状态。
 可移植的是通用方法正文；角色权限、hook 事件、MCP 作用域必须按宿主能力配置，不能把文件复制成功当生效证据。
 
 ## 内容
 
 - `CLAUDE.md`：Claude 本端唯一方法与运行入口（其余工具各自独立使用 `AGENTS.md`）。
 - `skills/`：8 个按需技能，含开发、调试、调研、验证、交接、Git、ADR 和显式 TDD；按需参考含工程与安全基线，以及 v17 新增的设计与规划参考、根因排查手册和图谱刷新说明。
-- `agents/`：4 个按需角色；`commands/`：8 个手动薄入口。
+- `agents/`：4 个按需角色；`commands/`：8 个手动薄入口（`adr`、`deep-research`、`dev-plan`、`dev-review`、`discuss`、`execute`、`git-ship-check`、`verify`；命名避开宿主内置命令，`git-ship-check` 只读整理交付材料，不提交、不推送）。
 - `catalog/`：98 个领域技能、41 个专家角色、15 份领域规则，仅选择所需内容。
 - `templates/`、`snippets/`：可选项目材料，不依赖用户全局目录。
 - `config/toolchain.yaml`：项目工具链选择原则，不是全局版本地板。
@@ -24,7 +24,8 @@ Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目
 ## 当前运行默认
 
 默认保留危险命令防护、密钥脱敏提醒和编码检查；关闭启动图谱刷新、Stop 审查门与自动格式化。
-增强 MCP 默认不常驻；可选定义在 `mcp-configs/`，私人服务定义不入库。
+用户级 MCP 常驻启用 codegraph 与 serena。codegraph（`cmd /c codegraph serve --mcp`，只暴露 `codegraph_explore`；每仓一个共享 daemon 自动监听同步、单一写入方，各工具配置须一致）；serena 以 `claude mcp add -s user` 登记（`--context claude-code --project-from-cwd`，stdio 独立进程）；code-review-graph（限 5 个只读审查工具）定义在 `mcp-configs/development.json`，默认不加载，日常提交前用 CLI；其余增强 MCP 亦默认不常驻，私人服务定义不入库。分工见 `CLAUDE.md`“代码智能工具分工”。
+不默认运行 `code-review-graph install`；确需运行时必须加 `--no-instructions --no-hooks`（否则会向各工具规则文件注入说明并安装 git/宿主 hook）。serena 不采用共享 HTTP 常驻（实测多客户端会互相切换当前项目），各工具以 stdio 独立常驻；CRG 与 serena 条目均设 `PYTHONUTF8=1`。codegraph 在 PATH 上只有 `.cmd`/shell 形式（无可直接 spawn 的 exe，实测直接调用失败），因此 MCP 条目保留 `cmd /c`。
 插件安装清单经清理后保留 3 项磁盘实际存在登记（均在 `settings.json` `enabledPlugins` 中显式设为 false，其余 15 项失效历史登记已于 v16.0.0 移除）；实际状态以原生列表和调用为准，不自动安装或升级。
 
 ## 验证
@@ -35,7 +36,7 @@ python hooks/tests/test_hooks.py
 claude mcp list
 ```
 
-自检验证结构、引用、hook 契约与 catalog 计数；CLI 实测 `check-config.py`、`test_hooks.py` 与 `claude mcp list`（无服务器）均已通过 `[已实测验证]`（`claude plugin list` 均为 disabled 为本轮清理前 CLI 观察，清理失效登记后待新会话复核）。阶段 3 跨端共享技能目录归档清空、各端方法与 hooks 加固同步及一致性/零冲突校验脚本已通过 `[已实测验证]`；重启正在运行的桌面端后空目录持久保持，以及各端 GUI 新会话的规则/技能/hooks/插件加载来源仍属 `[未验证]`，不以本说明宣称已生效。
+自检验证结构、引用、hook 契约与 catalog 计数；CLI 实测 `check-config.py`、`test_hooks.py` 与 `claude mcp list`（v17.0.0 时为无服务器；2026-12-02 起用户级登记 codegraph）均已通过 `[已实测验证]`（`claude plugin list` 均为 disabled 为本轮清理前 CLI 观察，清理失效登记后待新会话复核）。Claude 新会话中规则、技能、hooks 与插件的实际加载来源仍属 `[未验证]`，不以本说明宣称已生效。
 
 ## 版本与恢复
 
@@ -45,4 +46,4 @@ claude mcp list
 
 ## 按需图谱
 
-手动运行本端 `tools/graph_freshness_cli.py` 的 `status`、`ensure` 或 `refresh`，传 `--cwd <精确Git仓根>`；项目要求双图时加 `--require-both --no-subprojects`。工具以当前源码哈希、真实 SQLite 文件清单/节点核验新鲜度，增量补齐未跟踪文件，不注册自动 hook。用法与边界见 `skills/development-workflow/references/graph-refresh.md`。
+手动运行本端 `tools/graph_freshness_cli.py` 的 `status`、`ensure` 或 `refresh`，传 `--cwd <精确Git仓根>`；项目要求双图时加 `--require-both --no-subprojects`。工具以当前源码哈希、真实 SQLite 文件清单/节点核验新鲜度，增量补齐未跟踪文件，不注册自动 hook；codegraph 从 PATH 发现；codegraph 索引由共享 daemon 自动维护，daemon 运行时不要手动刷新 codegraph（本工具仍同时处理两种图谱，日常只更新 CRG 时用原生 `code-review-graph update`）。`tools/graph-refresh.json` 的 `crg_python` 与 `settings.json` 的 hook 命令是仅有的写死路径，原因见脚本目录说明 scripts/README.md。用法与边界见 `skills/development-workflow/references/graph-refresh.md`。

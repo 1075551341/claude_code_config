@@ -48,5 +48,13 @@
 ## 本端运行与核验
 
 - 技能、角色与手动命令由 Claude 原生机制发现；详情见本端 `docs/runtime.md`。
-- `settings.json` 仅注册危险命令/编码/密钥 4 个 hooks（关启动图谱、Stop 审查门与自动格式化）；增强 MCP 与插件默认按需，不把 `.mcp.json` 当全局登记。
+- `settings.json` 仅注册危险命令/编码/密钥 4 个 hooks（关启动图谱、Stop 审查门与自动格式化）；用户级 MCP 常驻启用 codegraph（共享 daemon 自动监听）与 serena（stdio，每会话独立进程），其余增强 MCP 与插件默认按需，不把 `.mcp.json` 当全局登记。
 - 本目录自检：`python scripts/check-config.py` 与 `python hooks/tests/test_hooks.py`（不替代新会话实际加载核验）。
+
+## 代码智能工具分工
+
+- 架构探索、调用链、入口定位优先用 codegraph 的 `codegraph_explore`（仅已有 `.codegraph/` 索引的仓库；每仓一个共享 daemon 自动监听同步，各工具配置须一致，不另行手动刷新）；它已返回的文件不再用常规搜索或读文件重复扫描。
+- props/emits/泛型引用、跨文件重命名、单函数体替换：优先 Serena 符号工具（各工具以 stdio 常驻启用，全局已排除 `execute_shell_command`）；Serena 未加载或报错时直接说明，再用宿主自带能力。
+- 小于约 100 个文件的小项目不使用图谱，直接常规搜索；工具不可用或仓库无索引时同样回退，几个工具不重复回答同一问题。
+- code-review-graph 不挂常驻 MCP：提交前（已有 CRG 图时）运行 `code-review-graph detect-changes --brief` 或 `update --brief`，仅提示不拦截，不安装 git hook；确需 `install` 时必须加 `--no-instructions --no-hooks`。
+- 长会话完成一个闭环后压缩上下文或开新会话。

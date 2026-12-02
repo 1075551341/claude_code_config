@@ -14,21 +14,21 @@
     "ralph-loop@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "C:\\Users\\DELL\\.claude\\plugins\\cache\\claude-plugins-official\\ralph-loop\\1.0.0",
-        "version": "1.0.0",
+        "installPath": "C:\\Users\\DELL\\.claude\\plugins\\cache\\claude-plugins-official\\ralph-loop\\1.0.1",
+        "version": "1.0.1",
         "installedAt": "2026-03-20T05:10:37.338Z",
-        "lastUpdated": "2026-05-19T03:57:47.012Z",
-        "gitCommitSha": "b664e152af5742dd11b6a6e5d7a65848a8c5a261"
+        "lastUpdated": "2026-12-02T07:23:33.181Z",
+        "gitCommitSha": "9555ab2ea7f859f614e6302923fc9a4b559c3f99"
       }
     ],
     "superpowers@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "C:\\Users\\DELL\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\6.3.0",
-        "version": "6.3.0",
+        "installPath": "C:\\Users\\DELL\\.claude\\plugins\\cache\\claude-plugins-official\\superpowers\\7.0.2",
+        "version": "7.0.2",
         "installedAt": "2026-05-23T07:09:44.947Z",
-        "lastUpdated": "2026-08-25T10:03:00.375Z",
-        "gitCommitSha": "72a3cbcb847676325bfdf2cbd76040df31308157"
+        "lastUpdated": "2026-12-02T07:23:40.891Z",
+        "gitCommitSha": "22f0b463e7a5e579904dd6211a520321035526f7"
       }
     ]
   }

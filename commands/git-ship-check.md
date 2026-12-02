@@ -1,5 +1,5 @@
 ---
-description: 准备提交、PR或发布材料
+description: 只读整理提交、PR或发布材料（不提交、不推送）
 ---
 
 # 交付准备
