@@ -1,19 +1,24 @@
 # 时间处理模板
 
-> 遵守 CORE.md 时间禁令：业务逻辑禁止 `new Date()` / `Date.now()` / `datetime.now()`
+> 遵守项目已有时区与时间库约定；通过注入时钟接口获取当前时间，避免业务逻辑直接调用裸系统时钟以保持可测性与时区一致。
 
-## Python (pendulum)
+## 依赖注入示例（Python 标准库）
 
 ```python
-import pendulum
+from datetime import datetime, timezone
+from typing import Protocol
 
-# 获取当前时间（通过依赖注入 Clock 接口）
-class Clock:
-    def now(self) -> pendulum.DateTime:
-        return pendulum.now()
 
-# 格式化
-dt = clock.now()
-iso_str = dt.to_iso8601_string()    # "2026-06-17T10:30:00+08:00"
-human_str = dt.format("YYYY-MM-DD HH:mm:ss")
+class Clock(Protocol):
+    def now(self) -> datetime: ...
+
+
+class SystemClock:
+    def now(self) -> datetime:
+        return datetime.now(timezone.utc)
+
+
+# 使用注入的时钟获取与格式化时间
+def format_iso(clock: Clock) -> str:
+    return clock.now().isoformat()
 ```
