@@ -310,8 +310,17 @@ def test_native_hook_registration() -> None:
     root = HOOKS.parent
     for filename in ("settings.json", "settings.example.json"):
         data = json.loads((root / filename).read_text(encoding="utf-8"))
-        expect(set(data["hooks"]) == {"PreToolUse", "PostToolUse"}, "automatic session/stop hooks must be absent")
+        expect(set(data["hooks"]) == {"PreToolUse", "PostToolUse", "Stop", "UserPromptSubmit", "PreCompact", "SessionEnd"}, "unexpected lifecycle hook event registered")
         records = [(event, group.get("matcher", ""), hook) for event, groups in data["hooks"].items() for group in groups for hook in group["hooks"]]
+        import shlex
+        expect(
+            all(
+                len(shlex.split(h["command"], posix=True)) >= 2 and Path(shlex.split(h["command"], posix=True)[1]).name == "idle_compact_hook.py"
+                for e, _, h in records
+                if e in {"Stop", "UserPromptSubmit", "PreCompact", "SessionEnd"}
+            ),
+            "only approved idle-compactor hooks may mount lifecycle events",
+        )
         expect(not any("post-edit-format" in h["command"] for _, _, h in records), "formatter must not activate globally")
         for tool in ("Bash", "PowerShell"):
             import re

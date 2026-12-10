@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: 仅在用户显式要求 TDD、测试驱动或先写测试时采用红绿重构循环；未明确要求时默认不启用。
+description: 仅在用户显式要求 TDD、测试驱动或先写测试时采用红绿重构循环。不用于常规需求开发、调试或未明确要求测试先行的任务。
 disable-model-invocation: true
 ---
 

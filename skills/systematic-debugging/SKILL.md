@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: 定位 Bug、测试失败、异常行为和性能退化的根因并验证修复；不用于纯需求设计或新功能开发。
+description: 定位 Bug、测试失败、异常行为和性能退化的根因并验证修复。用于故障排查与回归定位；不用于纯需求设计、新功能开发（请用 development-workflow）或办公文档协作（请用 office-collaboration）。
 ---
 
 # 根因调试

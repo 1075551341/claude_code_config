@@ -9,6 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EDIT_PROBE = ("Edit", "Write", "MultiEdit", "NotebookEdit", "mcp__serena__replace_symbol_body", "mcp__filesystem__write_file")
 HOOKS = {"pre-bash-guard.py": ("PreToolUse",5), "pre-encoding-snapshot.py": ("PreToolUse",5), "post-encoding-check.py": ("PostToolUse",10), "post-secret-detector.py": ("PostToolUse",10)}
+LIFECYCLE_HOOKS = {
+    ("Stop", "idle_compact_hook.py"): 5,
+    ("UserPromptSubmit", "idle_compact_hook.py"): 5,
+    ("PreCompact", "idle_compact_hook.py"): 5,
+    ("SessionEnd", "idle_compact_hook.py"): 5,
+}
+ALLOWED_HOOK_EVENTS = {"PreToolUse", "PostToolUse", "Stop", "UserPromptSubmit", "PreCompact", "SessionEnd"}
 CROSS_TOOL = re.compile(r"(?:[A-Za-z]:[/\\]Users[/\\][^/\\\s]+|~)[/\\](?:\.codex|\.agents|\.cursor|\.qoder(?:-cn)?|\.trae(?:-cn)?|\.dsh|\.openchamber|\.config[/\\]opencode)(?:[/\\]|\b)", re.I)
 MODEL = re.compile(r"\b(?:claude-(?:opus|sonnet|haiku)-[\w.-]+|gpt-[0-9][\w.-]*|gemini-\d[\w.-]*|deepseek-chat|kimi-k2)\b", re.I)
 SECRET = re.compile(r"(?:sk-ant-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{25,}|\bsk-[A-Za-z0-9_-]{32,})")
@@ -157,17 +164,22 @@ def check(root: Path) -> tuple[list[str],list[str]]:
         try:
             config=json.loads(path.read_text(encoding="utf-8"));rows=hook_records(config)
             require("autoCompactWindow" not in config,"remove fixed context window override")
-            require(set(config.get("hooks",{}))=={"PreToolUse","PostToolUse"},f"unexpected automatic hook events: {filename}")
-            byname={Path(script).name:(event,matcher,timeout) for event,matcher,script,timeout in rows}
-            require(len(byname)==len(rows),f"duplicate hook registration: {filename}")
-            require(set(byname)==set(HOOKS),f"missing or unexpected default hook capability: {filename}")
+            require(set(config.get("hooks",{}))==ALLOWED_HOOK_EVENTS,f"unexpected automatic hook events: {filename}")
+            bykey={(event, Path(script).name):(matcher,timeout) for event,matcher,script,timeout in rows}
+            expected_keys={(ev,name) for name,(ev,_t) in HOOKS.items()} | set(LIFECYCLE_HOOKS)
+            require(len(bykey)==len(rows),f"duplicate hook registration: {filename}")
+            require(set(bykey)==expected_keys,f"missing or unexpected default hook capability: {filename}")
             for name,(event,timeout) in HOOKS.items():
-                row=byname.get(name)
-                require(bool(row) and row[0]==event and row[2]==timeout,f"wrong hook event/timeout: {filename}:{name}")
+                row=bykey.get((event,name))
+                require(bool(row) and row[1]==timeout,f"wrong hook event/timeout: {filename}:{name}")
                 require((root/"hooks"/name).is_file(),f"missing hook implementation: {name}")
                 if row:
                     probes=("Bash","PowerShell","Shell") if name=="pre-bash-guard.py" else EDIT_PROBE
-                    for tool in probes:require(bool(re.fullmatch(row[1],tool)),f"hook misses {tool}: {filename}:{name}")
+                    for tool in probes:require(bool(re.fullmatch(row[0],tool)),f"hook misses {tool}: {filename}:{name}")
+            for (event,name),timeout in LIFECYCLE_HOOKS.items():
+                row=bykey.get((event,name))
+                require(bool(row) and row[1]==timeout,f"wrong lifecycle hook timeout: {filename}:{event}:{name}")
+                require((root/"hooks"/"idle-compactor"/name).is_file(),f"missing lifecycle hook: {name}")
             for event,matcher,script,timeout in rows:
                 if filename=="settings.json":require(Path(script).is_file(),f"local hook path missing: {Path(script).name}")
             records[filename]=[(e,m,Path(s).name,t) for e,m,s,t in rows]

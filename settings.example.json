@@ -38,6 +38,50 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:/Users/<you>/.claude/hooks/idle-compactor/idle_compact_hook.py\" stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:/Users/<you>/.claude/hooks/idle-compactor/idle_compact_hook.py\" active",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:/Users/<you>/.claude/hooks/idle-compactor/idle_compact_hook.py\" compacted",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:/Users/<you>/.claude/hooks/idle-compactor/idle_compact_hook.py\" stop",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "env": {

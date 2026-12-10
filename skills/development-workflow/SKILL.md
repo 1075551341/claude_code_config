@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: 澄清目标、比较方案、拆解计划、分析影响并执行开发任务；用于需求有歧义、路径可优化、普通多文件或高风险改动；低风险且目标清晰的小改无需加载。
+description: 澄清目标、比较ROI方案、拆解计划、分析影响并执行开发（含棘轮迭代调优）。用于需求有歧义、路径可优化、普通多文件或高风险改动；不用于低风险清晰小改、纯根因排障（请用 systematic-debugging）或纯办公文档协作（请用 office-collaboration）。
 ---
 
 # 开发方法
@@ -28,4 +28,4 @@ description: 澄清目标、比较方案、拆解计划、分析影响并执行�
 - 后台校验命令（测试/构建/lint）须在宣称完成或交审前取回完整输出并核对退出码，未取回结果不得宣称完成；长驻进程在任务结束前停止清理。
 - 同步执行**同行/同类横向清扫**与消费者逐一走查，确认活跃旧引用清零并同步文档与测试；触及共享契约或连续 ≤2 次失败无新证据时按入口规则升档/止损。
 - 交付前加载本端方法库的 `verification-before-completion`（方法库 `skills/verification-before-completion/SKILL.md`）；移交审查须附原始需求原文、批准设计（含非目标）、**有意行为变更与保持契约对照**、完整差异及实测输出。
-- 多方案设计骨架与变更影响矩阵按需见同包 `references/design-and-plan.md`，工程细节见同包 `references/engineering.md`；若本端方法库包含 `catalog/INDEX.md`，高频场景可按需选用（如 `office-hours`、`grill-with-docs`、`handoff`）。
+- 多方案设计骨架与变更影响矩阵按需见同包 `references/design-and-plan.md`，工程细节见同包 `references/engineering.md`，多轮指标调优见同包 `references/ratchet-optimization.md`，按需双图谱刷新边界见同包 `references/graph-refresh.md`；若本端方法库包含 `catalog/INDEX.md`，高频场景可按需选用（如 `office-hours`、`grill-with-docs`、`handoff`）。

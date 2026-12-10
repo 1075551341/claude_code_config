@@ -1,6 +1,6 @@
-# 本端开发配置 · v17.0.0
+# 本端开发与高效办公配置 · v18.2.0
 
-以目标澄清、最小/全局协同改法、反兜底、风险分级和真实验证支持高效开发。方法不指定模型或通用工具链；本目录只维护 Claude 本端运行配置，不充当其他工具的配置中心。
+以审慎目标澄清、最小/全局协同改法、简洁优先、反兜底、风险分级、棘轮式迭代优化、高效批量执行与三态实测验证支持高效编程开发与办公协作。方法不绑定任何模型或通用工具链；本目录只维护 Claude 本端运行配置，不充当其他工具的配置中心。
 
 ## 使用
 
@@ -12,13 +12,13 @@ Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目
 
 ## 内容
 
-- `CLAUDE.md`：Claude 本端唯一方法与运行入口（其余工具各自独立使用 `AGENTS.md`）。
-- `skills/`：8 个按需技能，含开发、调试、调研、验证、交接、Git、ADR 和显式 TDD；按需参考含工程与安全基线，以及 v17 新增的设计与规划参考、根因排查手册和图谱刷新说明。
-- `agents/`：4 个按需角色；`commands/`：8 个手动薄入口（`adr`、`deep-research`、`dev-plan`、`dev-review`、`discuss`、`execute`、`git-ship-check`、`verify`；命名避开宿主内置命令，`git-ship-check` 只读整理交付材料，不提交、不推送）。
+- `CLAUDE.md`：Claude 本端唯一方法与运行入口（融合审慎原则、三大官方最佳实践及编程/办公协作铁律；其余工具各自独立使用 `AGENTS.md`）。
+- `skills/`：9 个按需技能（原 8 项开发/调试/调研/验证/交接/Git/ADR/显式 TDD + 新增 `office-collaboration` 办公与多角色协作）；按需参考含工程、安全、设计规划、根因排查、图谱刷新以及新增的 `ratchet-optimization.md`（棘轮优化）与 `ai-team-blueprint.md`（多角色协作蓝图）。
+- `agents/`：4 个按需角色；`commands/`：10 个手动薄入口（`adr`、`deep-research`、`dev-plan`、`dev-review`、`discuss`、`execute`、`git-ship-check`、`office-plan`、`ratchet`、`verify`；命名避开宿主内置命令，`git-ship-check` 只读整理交付材料，不提交、不推送）。
 - `catalog/`：98 个领域技能、41 个专家角色、15 份领域规则，仅选择所需内容。
 - `templates/`、`snippets/`：可选项目材料，不依赖用户全局目录。
 - `config/toolchain.yaml`：项目工具链选择原则，不是全局版本地板。
-- `hooks/`、`scripts/`：本端安全保护与自检（v17 加固 16 MiB stdin 有界读取、PowerShell 远程执行与敏感覆写拦截及编码异常脱敏）；运行说明见 `docs/runtime.md`（含工具级 `permissions.deny` 不阻止 Shell 工具读取敏感路径的边界提醒）。
+- `hooks/`、`scripts/`：本端安全保护（16 MiB stdin 有界读取、PowerShell 远程执行与敏感覆写拦截及编码异常脱敏）、失效前 30 分钟自动压缩（`hooks/idle-compactor/`）与静态契约自检；运行说明见 `docs/runtime.md`。
 - `docs/research/`：来源与能力去向；`docs/ADR/`：决策；`docs/archive/`：不执行的历史资料。
 
 ## 当前运行默认
@@ -33,7 +33,7 @@ Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目
 ```text
 python scripts/check-config.py
 python hooks/tests/test_hooks.py
-claude mcp list
+python hooks/idle-compactor/tests/test_idle_compactor.py
 ```
 
 自检验证结构、引用、hook 契约与 catalog 计数；CLI 实测 `check-config.py`、`test_hooks.py` 与 `claude mcp list`（v17.0.0 时为无服务器；2026-12-02 起用户级登记 codegraph）均已通过 `[已实测验证]`（`claude plugin list` 均为 disabled 为本轮清理前 CLI 观察，清理失效登记后待新会话复核）。Claude 新会话中规则、技能、hooks 与插件的实际加载来源仍属 `[未验证]`，不以本说明宣称已生效。

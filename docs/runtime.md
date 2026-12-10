@@ -1,4 +1,4 @@
-# Claude 本端运行说明
+# Claude 本端运行说明 · v18.2.0
 
 本文件只解释 Claude 本端配置，不管理其他工具。Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md` 或 `@AGENTS.md` 导入）；项目若需共享 `AGENTS.md`，在项目 `CLAUDE.md` 中显式 `@AGENTS.md` 导入；不依赖隐式回退。
 
@@ -6,13 +6,13 @@
 
 - **本端现状（已实测）**：Claude 本端仅使用原生 `.claude` 目录与配置，`settings.json` `enabledPlugins` 中 6 项记录全设为 `false`（disabled），不自动扫描外部工具配置目录，无外部兼容扫描冲突。
 - **独立边界**：本目录不引用、不同步、不记录其他工具的目录与配置状态；其他工具的配置与备份由其自身维护。
-- **手动命令命名**：`commands/` 中的入口避开宿主内置命令名（`dev-plan`、`dev-review`、`git-ship-check` 等）；`git-ship-check` 只读整理交付材料，不执行提交或推送。
+- **手动命令命名**：`commands/` 中的 10 个入口避开宿主内置命令名（`dev-plan`、`dev-review`、`office-plan`、`ratchet`、`git-ship-check` 等）；`git-ship-check` 只读整理交付材料，不执行提交或推送。
 
 ## 作用域与默认值
 
 - `settings.json` 注册用户 hooks；项目设置、`settings.local.json` 及插件仍可能合并，实际结果需原生会话核对。`settings.local.json` 可叠加权限与 MCP 允许项，不在文档中复制其内容。
 - `settings.json` 的 `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = "70"` 仅作用于 Claude 会话自动压缩触发比例：意图是在上下文占用达约 70% 时提前触发压缩，为当前原子任务收尾与交接留出余量；该设置按比例生效，不绑定固定上下文窗口大小（与禁止写入固定 `autoCompactWindow` 的契约区分）。
-- 当前默认仅保留危险命令、编码和密钥检查；无启动图谱刷新或 Stop 审查门。Shell matcher 含 Bash / PowerShell / Shell。
+- 当前默认保留危险命令、编码和密钥检查（`PreToolUse` / `PostToolUse`），并已正式挂载 `hooks/idle-compactor/idle_compact_hook.py` 失效前 30 分钟非阻断自动压缩钩子（`Stop` / `UserPromptSubmit` / `PreCompact` / `SessionEnd`，支持 40k 高 token 单轮直通、子代理过滤与 7 天状态 GC，无模型硬编码）；无启动图谱刷新、Stop 审查门或自动格式化。Shell matcher 含 Bash / PowerShell / Shell。
 - 格式化默认不运行；仅项目有明确配置并选择启用时使用项目工具，错误须可见。
 - `.mcp.json` 是所在项目的配置，不是用户级 MCP。用户级与项目私有登记实际在用户原生配置中，不能只查本目录推断全局状态。
 - 本轮已将用户级 17 项旧增强定义转为私有可选资料；默认 `.mcp.json` 无服务器。用户级 MCP 常驻登记 `codegraph` 与 `serena`。codegraph（`cmd /c codegraph serve --mcp`，PATH 上的命令名；默认只暴露 `codegraph_explore`；每仓一个共享 daemon 自动监听同步、单一写入方，daemon 的监听开关由首个拉起它的客户端决定，因此各工具配置须一致；遥测已用 `codegraph telemetry off` 关闭，codegraph 无 `--no-telemetry` 参数）；serena 用 `claude mcp add -s user` 登记为 `serena start-mcp-server --context claude-code --project-from-cwd --open-web-dashboard false`（PATH 上的 serena.exe，可直接 spawn，无需 `cmd /c`；env `PYTHONUTF8=1`、`NODE_OPTIONS=--max-old-space-size=1536`）；IDE 新会话的合并结果仍需单独取证。
@@ -36,7 +36,7 @@
 ```text
 python scripts/check-config.py
 python hooks/tests/test_hooks.py
-claude mcp list
+python hooks/idle-compactor/tests/test_idle_compactor.py
 ```
 
 自检验证配置契约，hook 测试验证输入输出；原生列表和新会话的加载来源、工具列表及实际行为提供生效证据。

@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: 检查 Git 差异、处理分支协作并准备提交、PR 或发布材料；不自动提交或推送，也不用于常规代码调试或需求设计。
+description: 检查 Git 差异、处理分支协作并准备提交、PR 或发布材料（绝不自动提交或推送）。用于变更收尾与交付准备；不用于常规代码调试或需求设计（请用 systematic-debugging 或 development-workflow）。
 ---
 
 # Git 与交付准备

@@ -1,5 +1,24 @@
 # CHANGELOG — 配置变更史
 
+## v18.2.0 跨九端彻底零耦合重构、Gemini CLI 原生扩展补全与三图/官方精炼（2026-12-10）
+
+- **通用基线与三图细节精炼**：`CLAUDE.md` 与其余 8 端独立 `AGENTS.md` 同步补全批处理（覆盖数据、文档、参考资料与源码并行读取）、Shell 跨受影响目标单次验证、15 行交接摘要、多角色判断准则与棘轮评估器校验/噪声门限（`≥3` 次测量且增益 `> 1 std`）；同步更新 `ratchet-optimization.md`、`ai-team-blueprint.md` 与 `development-workflow/SKILL.md`（保留 `.claude` 本地 `graph-refresh.md` 引用）。
+- **版本对齐**：`package.json`、`README.md` 与 `docs/runtime.md` 对齐至 `18.2.0` / `v18.2.0`；全程未启动 `claude`，未改动受保护宿主配置。
+
+## v18.1.0 跨九端规则/命令精修与“失效前 30 分钟自动压缩”统一重构（2026-12-10）
+
+- **调研深化与三图细节补齐**：更新 `docs/research/official-configs-research-20261210.md` 校准实际基线，新增 AAIF `AGENTS.md` / ChatGPT Custom Instructions 对照（含 `<1500` 字浓缩附录）与四大生态 Prompt Cache TTL 经济学对比；8 端 `ai-team-blueprint.md` 补入单角色五段式提示词模板与分步上线门禁，`ratchet-optimization.md` 补入平台期破局策略与 UI 验证防互博条款。
+- **全 9 端失效前 30 分钟自动压缩重构（`v2.0`）**：
+  - 统一引入 TTL 感知失效前调度（60m 缓存→30m，短 TTL 如 30m 缓存提前至 24m 趁热压缩）、高 token（`>=40k`）免轮次直通门槛、子代理过滤与 7 天队列/检查点 GC；
+  - 补齐第 9 端 Qoder CN 原生生命周期压缩并先备份后无损更新 `settings.json`；正式将 Claude Code `hooks/idle-compactor/` 与 Gemini CLI `hooks/idle-compressor/` 挂载入各自 `settings.json`（修复 5000ms 超时、清除硬编码模型 ID，并同步更新 `check-config.py` 白名单契约）；加固 Gemini CLI `gemini_hook.py` 超大切片裁剪与引号保留。
+
+## v18.0.0 融合三大官方最佳实践 · 三张图优点 · 跨九端去双载独立落地（2026-12-10）
+
+- **上游检出与基线落地**：备份原 `CLAUDE.md`，保留 `.serena/` 与 `plans/`，将 `cursor/model-agnostic-review-gated-spine-2025` 分支检出至 `~/.claude`，按 `settings.example.json` 实例化 `settings.json`（未启动 `claude`），并归档调研报告 `docs/research/official-configs-research-20261210.md`。
+- **常驻内核升级与审慎/效率/办公/棘轮融合**：在 `CLAUDE.md` 与其余 8 端 `AGENTS.md` 原样置顶融入“保持审慎、动机不清停下讨论、路径非最短建议更好方案”规则，融入 Anthropic/OpenAI/Google 官方共识（软引导与硬强制分离、淘汰空口号、触发词前置+负向排除、独立审查跳过纯主观风格）及三张图优点（批量并行与 Shell 合并、办公不可逆审批与行动化首步、棘轮保留/回退且遵守不自动 `git commit` 红线、缓存前缀稳定与 15–20 轮交接）。
+- **新增与升级按需资产**：全 8 技能端新增 `skills/office-collaboration/SKILL.md`（含 `references/ai-team-blueprint.md`）与 `skills/development-workflow/references/ratchet-optimization.md`，优化 8 技能 `description` 并同步 4 角色；Claude 新增 `commands/{office-plan,ratchet}.md`；Codex 为 TDD 新增 `agents/openai.yaml` (`allow_implicit_invocation: false`) 并升级本地市场插件至 `1.3.0`。
+- **Antigravity 与 Gemini CLI 去双载及原生独立落地**：`~/.gemini/AGENTS.md` 精简为纯通用基线（66 行/8833B），Antigravity `rules/AGENTS.md` 缩减为专属层（21 行/2300B），消除正文重复；Gemini CLI 独立落盘 4 个原生 `agents/*.md`、6 个 `commands/*.toml` 与独立安全守卫 `hooks/development-guards/`（`BeforeTool` fail-closed、`16 MiB` 有界读取、stdout 静默 JSON、毫秒超时），严禁向 `~/.gemini/skills/` 放同名方法技能；`check-config.py` 改为动态版本校验。
+
 ## v17.0.0 按需参考补强 · 护栏加固 · 跨端去互博落地（2026-11-22 ~ 2026-11-23）
 
 - **入口与通用正文对齐**：`CLAUDE.md` 保持精简（≤65 行），明确后台校验须在完成前取回结果、长驻进程结束前停止清理（C-05），并允许三类验证中确不适用维度标注 `N/A + 理由`（C-01）；同步产出工具中性通用正文（`agents-common.md`）供后续阶段各端使用。
