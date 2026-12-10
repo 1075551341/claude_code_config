@@ -1,0 +1,58 @@
+{
+  "mcpServers": {
+    "codegraph": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "codegraph",
+        "serve",
+        "--mcp"
+      ],
+      "type": "stdio"
+    },
+    "code-review-graph": {
+      "type": "stdio",
+      "command": "code-review-graph",
+      "args": [
+        "serve",
+        "--tools",
+        "detect_changes_tool,get_review_context_tool,get_impact_radius_tool,get_affected_flows_tool,get_minimal_context_tool"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    "serena": {
+      "type": "stdio",
+      "command": "serena",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd",
+        "--open-web-dashboard",
+        "false"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=1536",
+        "PYTHONUTF8": "1"
+      }
+    },
+    "everything": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--with",
+        "mcp<2",
+        "everything-mcp==1.0.6"
+      ]
+    },
+    "grep": {
+      "url": "https://mcp.grep.app",
+      "type": "http"
+    }
+  },
+  "description": ""
+}
