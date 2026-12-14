@@ -72,7 +72,7 @@ def hook_records(settings: dict) -> list[tuple[str,str,str,int]]:
 
 def active_texts(root: Path) -> list[Path]:
     paths=[root/n for n in ("CLAUDE.md","README.md")]
-    for folder in ("skills","agents","commands","templates","snippets"):
+    for folder in ("skills","agents","commands","rules","templates","snippets"):
         paths.extend((root/folder).rglob("*.md"))
     paths.extend(root/p for p in ("hooks/README.md","scripts/README.md"))
     return sorted({p for p in paths if p.is_file()})
@@ -113,6 +113,25 @@ def check(root: Path) -> tuple[list[str],list[str]]:
             except (OSError,ValueError): errors.append(f"invalid metadata: {path.relative_to(root)}");continue
             require(bool(meta.get("description")),f"missing description: {path.relative_to(root)}")
             if folder=="agents":require(meta.get("name")==path.stem,f"agent name mismatch: {path.name}")
+    if (root/"rules").is_dir():
+        for path in sorted((root/"rules").rglob("*.md")):
+            rel=path.relative_to(root)
+            try:
+                lines=path.read_text(encoding="utf-8").splitlines()
+                if lines and lines[0]=="---":
+                    if "---" not in lines[1:]:
+                        raise ValueError("unclosed frontmatter")
+                    fm_lines=lines[1:lines[1:].index("---")+1]
+                    has_paths=any(re.match(r"^paths:\s*",ln) for ln in fm_lines)
+                    require(has_paths,f"rule frontmatter missing paths: {rel}")
+                    if has_paths:
+                        has_item=any(
+                            (re.match(r"^paths:\s*(?!\[\s*\]\s*$)\S+",ln) or re.match(r"^\s*-\s+\S+",ln))
+                            for ln in fm_lines
+                        )
+                        require(has_item,f"rule frontmatter has empty paths: {rel}")
+            except (OSError,ValueError):
+                errors.append(f"invalid rule frontmatter: {rel}")
     require((root/"CLAUDE.md").is_file(), "missing entry: CLAUDE.md")
     require(not (root/"AGENTS.md").exists(), "remove global AGENTS.md; Claude uses CLAUDE.md")
     if (root/"CLAUDE.md").exists():

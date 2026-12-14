@@ -419,7 +419,7 @@ def test_checker_rejects_broken_contracts() -> None:
     import shutil
     with tempfile.TemporaryDirectory() as tmp:
         fixture = Path(tmp)
-        for folder in ("skills","agents","commands","templates","snippets","hooks","mcp-configs","tools"):
+        for folder in ("skills","agents","commands","rules","templates","snippets","hooks","mcp-configs","tools"):
             source = HOOKS.parent / folder
             if source.exists():shutil.copytree(source, fixture / folder, ignore=shutil.ignore_patterns("*.private.json", "__pycache__"))
         for filename in ("CLAUDE.md","README.md","package.json","settings.example.json",".mcp.json"):
@@ -474,6 +474,21 @@ def test_checker_rejects_broken_contracts() -> None:
         errors, _ = checker.check(fixture)
         expect(any("retired reference" in e and "CORE.md" in e for e in errors), "checker must reject bare CORE.md in snippets")
         snippet_sample.unlink()
+        (fixture / "rules").mkdir(parents=True, exist_ok=True)
+        bad_rule_fm = fixture / "rules" / "bad-frontmatter.md"
+        bad_rule_fm.write_text("---\npaths:\n  - \"**/*.ts\"\n# Unclosed frontmatter\n", encoding="utf-8")
+        errors, _ = checker.check(fixture)
+        expect(any("invalid rule frontmatter" in e for e in errors), "checker must reject unclosed rule frontmatter")
+        bad_rule_fm.write_text("---\npaths:\n---\n# Empty paths\n", encoding="utf-8")
+        errors, _ = checker.check(fixture)
+        expect(any("empty paths" in e for e in errors), "checker must reject empty paths in rule frontmatter")
+        bad_rule_fm.write_text("---\npaths: []\n---\n# Empty inline list\n", encoding="utf-8")
+        errors, _ = checker.check(fixture)
+        expect(any("empty paths" in e for e in errors), "checker must reject empty inline paths list in rule frontmatter")
+        bad_rule_fm.write_text("---\npaths:\n  - \"**/*.ts\"\n---\nRun `tools/missing-from-rule.py`.\n", encoding="utf-8")
+        errors, _ = checker.check(fixture)
+        expect(any("broken local reference" in e and "tools/missing-from-rule.py" in e for e in errors), "checker must reject broken reference inside rules/")
+        bad_rule_fm.unlink()
         data = json.loads((fixture / "settings.example.json").read_text(encoding="utf-8"))
         data["hooks"]["PreToolUse"][0]["hooks"][0]["timeout"] = 5000
         (fixture / "settings.example.json").write_text(json.dumps(data), encoding="utf-8")

@@ -1,18 +1,18 @@
-# 本端开发与高效办公配置 · v18.2.0
+# 本端开发与高效办公配置 · v19.0.0（方法规则 v20）
 
 以审慎目标澄清、最小/全局协同改法、简洁优先、反兜底、风险分级、棘轮式迭代优化、高效批量执行与三态实测验证支持高效编程开发与办公协作。方法不绑定任何模型或通用工具链；本目录只维护 Claude 本端运行配置，不充当其他工具的配置中心。
 
 ## 使用
 
-Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目若需共享 `AGENTS.md`，须在项目 `CLAUDE.md` 中显式 `@AGENTS.md` 导入，不依赖隐式回退）。按任务读取技能，不叠加另一套插件流程。
-动机/目标不清时先停下讨论，路径非最短时建议更短方案；局部问题做最小改动、共性缺口优先在全局/公共层修正，不做不必要兜底；低风险小改且目标路径清晰时直接执行并针对性验证，普通多文件任务用短计划，高风险设计确认后执行并在完成前独立审查。
+个人入口是 `~/.claude/CLAUDE.md`。项目级 `AGENTS.md` 的加载取决于客户端版本、项目指令模式和同目录或上级的 Claude 指令，见 `docs/runtime.md`。按任务加载技能。
+目标明确后按风险选择方案和验证方式，保留既有修改。先查能自行核实的事实，仅对影响方向或授权的未知项提问。受限 Git、浏览器验证、重大高危命令与删除重要资产等红线遵循 `CLAUDE.md`，已有明确授权不重复询问。
 
 本端插件全禁用且无外部兼容扫描；本目录不引用其他工具目录，不使用跨工具链接或同步器，也不记录其他工具的配置状态。
 可移植的是通用方法正文；角色权限、hook 事件、MCP 作用域必须按宿主能力配置，不能把文件复制成功当生效证据。
 
 ## 内容
 
-- `CLAUDE.md`：Claude 本端唯一方法与运行入口（融合审慎原则、三大官方最佳实践及编程/办公协作铁律；其余工具各自独立使用 `AGENTS.md`）。
+- `CLAUDE.md`：Claude 本端唯一方法与运行入口（v20 协作准则；按需代码智能路由独立置于路径作用域规则 `rules/code-intel.md`）。
 - `skills/`：9 个按需技能（原 8 项开发/调试/调研/验证/交接/Git/ADR/显式 TDD + 新增 `office-collaboration` 办公与多角色协作）；按需参考含工程、安全、设计规划、根因排查、图谱刷新以及新增的 `ratchet-optimization.md`（棘轮优化）与 `ai-team-blueprint.md`（多角色协作蓝图）。
 - `agents/`：4 个按需角色；`commands/`：10 个手动薄入口（`adr`、`deep-research`、`dev-plan`、`dev-review`、`discuss`、`execute`、`git-ship-check`、`office-plan`、`ratchet`、`verify`；命名避开宿主内置命令，`git-ship-check` 只读整理交付材料，不提交、不推送）。
 - `catalog/`：98 个领域技能、41 个专家角色、15 份领域规则，仅选择所需内容。
@@ -24,9 +24,9 @@ Claude 本端只以 `CLAUDE.md` 为入口（不保留全局 `AGENTS.md`；项目
 ## 当前运行默认
 
 默认保留危险命令防护、密钥脱敏提醒和编码检查；关闭启动图谱刷新、Stop 审查门与自动格式化。
-用户级 MCP 常驻启用 codegraph 与 serena。codegraph（`cmd /c codegraph serve --mcp`，只暴露 `codegraph_explore`；每仓一个共享 daemon 自动监听同步、单一写入方，各工具配置须一致）；serena 以 `claude mcp add -s user` 登记（`--context claude-code --project-from-cwd`，stdio 独立进程）；code-review-graph（限 5 个只读审查工具）定义在 `mcp-configs/development.json`，默认不加载，日常提交前用 CLI；其余增强 MCP 亦默认不常驻，私人服务定义不入库。分工见 `CLAUDE.md`“代码智能工具分工”。
-不默认运行 `code-review-graph install`；确需运行时必须加 `--no-instructions --no-hooks`（否则会向各工具规则文件注入说明并安装 git/宿主 hook）。serena 不采用共享 HTTP 常驻（实测多客户端会互相切换当前项目），各工具以 stdio 独立常驻；CRG 与 serena 条目均设 `PYTHONUTF8=1`。codegraph 在 PATH 上只有 `.cmd`/shell 形式（无可直接 spawn 的 exe，实测直接调用失败），因此 MCP 条目保留 `cmd /c`。
-插件安装清单经清理后保留 3 项磁盘实际存在登记（均在 `settings.json` `enabledPlugins` 中显式设为 false，其余 15 项失效历史登记已于 v16.0.0 移除）；实际状态以原生列表和调用为准，不自动安装或升级。
+用户级 MCP 当前状态未核实。以下为历史配置说明。codegraph（`cmd /c codegraph serve --mcp`，只暴露 `codegraph_explore`；每仓一个共享 daemon 自动监听同步、单一写入方，各工具配置须一致）；serena 以 `claude mcp add -s user` 登记为多项目模式（`--context claude-code --open-web-dashboard false`，stdio 独立进程，不带 `--project-from-cwd`）；code-review-graph（限 5 个只读审查工具）定义在 `mcp-configs/development.json`，默认不加载，日常提交前用 CLI；其余增强 MCP 亦默认不常驻，私人服务定义不入库。分工见 `rules/code-intel.md`。
+不默认运行 `code-review-graph install`；确需运行时必须加 `--no-instructions --no-hooks`（否则会向各工具规则文件注入说明并安装 git/宿主 hook）。serena 不采用共享 HTTP 常驻（实测多客户端会互相切换当前项目），建议需要时各工具分别使用 stdio；CRG 与 serena 条目均设 `PYTHONUTF8=1`。codegraph 在 PATH 上只有 `.cmd`/shell 形式（无可直接 spawn 的 exe，实测直接调用失败），因此 MCP 条目保留 `cmd /c`。
+插件安装清单的 3 个登记路径在复核时均不存在。保留原有禁用配置，不自动安装或升级。
 
 ## 验证
 
@@ -36,7 +36,7 @@ python hooks/tests/test_hooks.py
 python hooks/idle-compactor/tests/test_idle_compactor.py
 ```
 
-自检验证结构、引用、hook 契约与 catalog 计数；CLI 实测 `check-config.py`、`test_hooks.py` 与 `claude mcp list`（v17.0.0 时为无服务器；2026-12-02 起用户级登记 codegraph）均已通过 `[已实测验证]`（`claude plugin list` 均为 disabled 为本轮清理前 CLI 观察，清理失效登记后待新会话复核）。Claude 新会话中规则、技能、hooks 与插件的实际加载来源仍属 `[未验证]`，不以本说明宣称已生效。
+本地自检验证结构、引用、Hooks 契约与目录计数。复核时 PATH 未找到 Claude CLI，原生会话、MCP 及插件加载 [未验证]。
 
 ## 版本与恢复
 
