@@ -1,6 +1,5 @@
 ---
 description: 测试编写、测试策略、测试框架相关任务时启用
-alwaysApply: false
 ---
 
 # 测试规则（专用）
@@ -78,6 +77,8 @@ describe('POST /api/users', () => {
 测试数据库原则：独立测试库 / 每测试前清理 / 事务回滚（更快）/ Mock 外部服务
 
 ## E2E 测试规范
+
+> **显式授权约束**：非用户本轮显式要求，不进行任何浏览器界面测试、页面巡检或 E2E 验证操作；未明确要求时仅运行单测、API/集成与静态检查并标注浏览器端 `[未验证]`。
 
 ```typescript
 test('should complete registration', async ({ page }) => {

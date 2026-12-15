@@ -1,6 +1,6 @@
 # 异步模式（禁止裸 await）
 
-> CORE.md: "异步操作必须 try/catch，禁止裸 await"
+> 异步操作须显式处理错误并检查最终结果，禁止吞错或静默回退。
 
 ## 标准 async/await
 

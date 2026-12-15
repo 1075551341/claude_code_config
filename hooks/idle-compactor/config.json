@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "cache_ttl_minutes": 60,
+  "pre_expiry_lead_minutes": 30,
+  "min_idle_floor_minutes": 15,
+  "short_ttl_buffer_minutes": 6,
+  "min_turns_since_compaction": 6,
+  "min_estimated_tokens": 25000,
+  "high_token_override": 40000,
+  "cooldown_minutes": 30,
+  "state_retention_hours": 168,
+  "worker_poll_seconds": 30,
+  "worker_idle_exit_seconds": 300,
+  "command_timeout_seconds": 180,
+  "claude_executable": "claude",
+  "small_model": "",
+  "compact_prompt": "/compact 保留任务总目标、关键约束、已完成改动（完整文件路径与关键符号）、验证状态、踩坑结论与未完成待办；丢弃冗长工具日志与过程探索。",
+  "dry_run": false
+}
