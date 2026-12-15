@@ -1,4 +1,4 @@
-# Claude 本端运行说明 · v20.0.0
+# Claude 本端运行说明 · v21.0.0
 
 本端个人入口是 `~/.claude/CLAUDE.md`，不维护第二份全局规则。按 [Claude Code 项目指令说明](https://code.claude.com/docs/en/memory#agents-md)，v2.1.277 起支持原生项目 `AGENTS.md`。默认模式下，当前目录或祖先已有项目 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时优先读 Claude 指令。更早版本或不支持原生加载的模式可在项目指令中显式导入。先查 `/memory` 和当前模式，避免重复加载。
 

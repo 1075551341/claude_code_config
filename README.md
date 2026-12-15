@@ -1,4 +1,4 @@
-# 本端开发与高效办公配置 · v19.0.0（方法规则 v20）
+# 本端开发与高效办公配置 · v21.0.0（方法规则 v21）
 
 以审慎目标澄清、最小/全局协同改法、简洁优先、反兜底、风险分级、棘轮式迭代优化、高效批量执行与三态实测验证支持高效编程开发与办公协作。方法不绑定任何模型或通用工具链；本目录只维护 Claude 本端运行配置，不充当其他工具的配置中心。
 
@@ -12,7 +12,7 @@
 
 ## 内容
 
-- `CLAUDE.md`：Claude 本端唯一方法与运行入口（v20 协作准则；按需代码智能路由独立置于路径作用域规则 `rules/code-intel.md`）。
+- `CLAUDE.md`：Claude 本端唯一方法与运行入口（v21 协作准则；按需代码智能路由独立置于路径作用域规则 `rules/code-intel.md`）。
 - `skills/`：9 个按需技能（原 8 项开发/调试/调研/验证/交接/Git/ADR/显式 TDD + 新增 `office-collaboration` 办公与多角色协作）；按需参考含工程、安全、设计规划、根因排查、图谱刷新以及新增的 `ratchet-optimization.md`（棘轮优化）与 `ai-team-blueprint.md`（多角色协作蓝图）。
 - `agents/`：4 个按需角色；`commands/`：10 个手动薄入口（`adr`、`deep-research`、`dev-plan`、`dev-review`、`discuss`、`execute`、`git-ship-check`、`office-plan`、`ratchet`、`verify`；命名避开宿主内置命令，`git-ship-check` 只读整理交付材料，不提交、不推送）。
 - `catalog/`：98 个领域技能、41 个专家角色、15 份领域规则，仅选择所需内容。
